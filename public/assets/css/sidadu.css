@@ -1,0 +1,340 @@
+/* Gaya SIDadu. Bootstrap dimuat lebih dulu; file ini hanya berisi penyesuaian. */
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter/inter-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --sd-merah: #DC2626;
+    --sd-jingga: #EA580C;
+    --sd-hitam: #111111;
+    --sd-silver: #9CA3AF;
+    --sd-biru: #0D6EFD;
+    --sd-kartu: 200px;
+    --sd-jarak: 24px;
+
+    /* Animasi: ubah di sini saja. Gerakan dimatikan otomatis untuk prefers-reduced-motion (bawah). */
+    --sd-durasi: 380ms;                              /* perubahan warna hover, fokus, menu */
+    --sd-durasi-gerak: 400ms;                        /* kartu, submenu, panah, menu ponsel, editor */
+    --sd-durasi-halaman: 550ms;                      /* silang-pudar perpindahan halaman */
+    --sd-kurva: cubic-bezier(0.45, 0, 0.55, 1);      /* ease-in-out lembut: mulai pelan, akhir pelan */
+    --sd-kurva-halaman: cubic-bezier(0.65, 0, 0.35, 1); /* ease-in-out: halaman lama dan baru jarang tumpang tindih */
+    --sd-angkat: 3px;                                /* kartu terangkat saat hover */
+    --bs-body-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bs-body-color: var(--sd-hitam);
+    --bs-body-bg: #fff;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+}
+
+/* Identitas kiri atas */
+.identitas {
+    padding: 32px 32px 0;
+}
+.identitas a {
+    display: inline-block;
+    color: inherit;
+    text-decoration: none;
+}
+.identitas-nama {
+    display: block;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.identitas-sub {
+    display: block;
+    font-size: 14px;
+}
+
+/* Isi utama terpusat */
+.isi {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+}
+
+.kaki {
+    padding: 0 16px 24px;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Kartu persegi */
+.daftar-kartu {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sd-jarak);
+}
+.kartu {
+    width: var(--sd-kartu);
+    aspect-ratio: 1 / 1;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    color: var(--sd-hitam);
+    text-decoration: none;
+    background: #fff;
+    border: 2px solid var(--sd-hitam);
+    border-radius: 8px;
+    --sd-sorot: rgba(17, 17, 17, 0.28); /* warna bayangan hover, mengikuti garis kartu */
+    /*
+     * Diangkat lewat top relatif, bukan transform: transform membuat Chrome merender teks kartu
+     * dengan antialiasing lain selama gerakan sehingga label tampak berganti ketebalan.
+     * Posisi relatif tidak menggeser kartu lain.
+     */
+    position: relative;
+    top: 0;
+    transition:
+        top var(--sd-durasi-gerak) var(--sd-kurva),
+        box-shadow var(--sd-durasi-gerak) var(--sd-kurva);
+}
+/* Hover hanya untuk perangkat yang benar-benar punya kursor, agar sentuhan tidak meninggalkan kartu terangkat */
+@media (hover: hover) and (pointer: fine) {
+    .kartu:hover {
+        top: calc(-1 * var(--sd-angkat));
+        box-shadow: 0 0 0 1px var(--sd-sorot), 0 10px 22px -10px var(--sd-sorot);
+    }
+}
+.kartu:focus-visible {
+    outline: 3px solid var(--sd-hitam);
+    outline-offset: 3px;
+    top: calc(-1 * var(--sd-angkat));
+    box-shadow: 0 0 0 1px var(--sd-sorot), 0 10px 22px -10px var(--sd-sorot);
+}
+.kartu .ikon {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 8px;
+}
+.kartu-label {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.kartu-penuh-merah {
+    color: #fff;
+    background: var(--sd-merah);
+    border-color: var(--sd-merah);
+    --sd-sorot: rgba(220, 38, 38, 0.5);
+}
+.garis-merah  { border-color: var(--sd-merah);  --sd-sorot: rgba(220, 38, 38, 0.45); }
+.garis-jingga { border-color: var(--sd-jingga); --sd-sorot: rgba(234, 88, 12, 0.45); }
+.garis-hitam  { border-color: var(--sd-hitam);  --sd-sorot: rgba(17, 17, 17, 0.32); }
+.garis-silver { border-color: var(--sd-silver); --sd-sorot: rgba(107, 114, 128, 0.45); }
+
+/* Kartu pilihan kendaraan */
+.kendaraan-merek {
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.kendaraan-nama {
+    font-size: 18px;
+}
+.kendaraan-tahun {
+    font-size: 14px;
+}
+
+.tautan-kembali {
+    margin-top: 32px;
+    color: var(--sd-hitam);
+    border-radius: 2px;
+    transition: color var(--sd-durasi) var(--sd-kurva);
+}
+.tautan-kembali:hover,
+.tautan-kembali:focus-visible {
+    color: var(--sd-biru);
+}
+.tautan-kembali:focus-visible {
+    outline: 2px solid var(--sd-biru);
+    outline-offset: 3px;
+}
+
+/* Layar akses: satu kolom kode di tengah beranda */
+.kotak-akses {
+    width: 100%;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.akses-label {
+    font-size: 16px;
+    font-weight: 600;
+}
+.akses-input {
+    height: 44px;
+    font-size: 16px;
+    border: 1px solid #D1D5DB;
+    border-radius: 4px;
+}
+.akses-input:focus {
+    border-color: var(--sd-hitam);
+    outline: 1px solid var(--sd-hitam);
+    box-shadow: none;
+}
+.akses-input.is-invalid,
+.akses-input.is-invalid:focus {
+    border-color: var(--sd-merah);
+    background-image: none;
+    padding-right: 12px;
+    box-shadow: none;
+}
+.akses-pesan {
+    margin: 0;
+    font-size: 14px;
+    color: #B91C1C;
+}
+.akses-tombol {
+    margin-top: 8px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--sd-merah);
+    border: 0;
+    border-radius: 4px;
+    transition: background-color var(--sd-durasi) var(--sd-kurva);
+}
+.akses-tombol:hover {
+    background: #B91C1C;
+}
+.akses-tombol:focus-visible {
+    outline: 2px solid var(--sd-hitam);
+    outline-offset: 2px;
+}
+
+/* Tombol Keluar kecil di bawah footer, setelah akses terbuka */
+.kaki-keluar {
+    margin-top: 8px;
+}
+.kaki-keluar button {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 13px;
+    color: var(--sd-hitam);
+    text-decoration: underline;
+    background: none;
+    border: 0;
+}
+.kaki-keluar button:focus-visible {
+    outline: 2px solid var(--sd-biru);
+    outline-offset: 2px;
+}
+
+/* Halaman sementara */
+.belum-tersedia {
+    max-width: 420px;
+    text-align: center;
+}
+.belum-tersedia h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+/*
+ * Perpindahan halaman: View Transition lintas dokumen bawaan browser (Chrome/Edge 126+,
+ * Safari 18.2+). Browser lain langsung menampilkan halaman baru seperti biasa.
+ * - Area halaman (root) memakai fade-through: halaman lama memudar keluar lebih dulu, lalu
+ *   halaman baru memudar masuk. Silang-pudar biasa menumpuk dua halaman sehingga label yang
+ *   berdekatan tampak dobel, seperti menebal atau kabur.
+ * - Bagian yang sama di kedua halaman diberi nama sendiri (identitas, kaki, sidebar desktop,
+ *   bilah ponsel) sehingga tetap diam selama perpindahan.
+ * - Tidak ada animasi opacity/transform pada konten: Chrome mengganti antialiasing teks
+ *   selama animasi semacam itu, sehingga teks tampak berganti ketebalan di akhir.
+ * Refresh dan alamat yang diketik tidak dianimasikan oleh browser.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+    .identitas { view-transition-name: identitas; }
+    .kaki      { view-transition-name: kaki; }
+
+    /* Semua lapisan transisi memakai durasi yang sama; tidak ada animasi bawaan dengan durasi lain */
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation-duration: var(--sd-durasi-halaman);
+        animation-timing-function: var(--sd-kurva);
+    }
+    ::view-transition-old(root) {
+        animation-name: sd-halaman-keluar;
+    }
+    ::view-transition-new(root) {
+        animation-name: sd-halaman-masuk;
+    }
+    /* Dasar putih di bawah kedua halaman. Klik selama transisi ditangani assets/js/transisi.js. */
+    ::view-transition {
+        background: #fff;
+    }
+}
+@keyframes sd-halaman-keluar {
+    50%,
+    to {
+        opacity: 0;
+    }
+}
+@keyframes sd-halaman-masuk {
+    from,
+    30% {
+        opacity: 0;
+    }
+}
+
+/* Kurangi gerakan: tanpa angkat atau buka-tutup bergerak; fungsi tetap sama */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --sd-durasi-gerak: 0s;
+        --sd-angkat: 0px;
+    }
+}
+
+/* Ponsel: dua kartu tetap muat berdampingan tanpa gulir horizontal */
+@media (max-width: 575.98px) {
+    /* Persen dihitung dari lebar .daftar-kartu, bukan layar */
+    :root {
+        --sd-kartu: min(200px, calc((100% - var(--sd-jarak)) / 2));
+        --sd-jarak: 16px;
+    }
+    .identitas {
+        padding: 16px 16px 0;
+    }
+    .kartu {
+        padding: 8px;
+        line-height: 1.3;
+    }
+    .kartu .ikon {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 4px;
+    }
+    .kartu-label,
+    .kendaraan-nama {
+        font-size: 16px;
+    }
+    .kendaraan-tahun {
+        font-size: 13px;
+    }
+}

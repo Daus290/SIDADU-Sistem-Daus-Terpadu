@@ -1,0 +1,258 @@
+/* Dashboard Catatan. Dimuat setelah dashboard.css; hanya penyesuaian. */
+
+/* Sidebar, bilah ponsel, dan tombol utama memakai jingga tua, bukan merah Perawatan */
+.tema-catatan {
+    --sd-merah: #C2410C;
+    --sd-merah-tua: #9A3412;
+}
+.tema-catatan .diedit-simpan:hover {
+    background: #FFEDD5;
+}
+
+/* Pensil di kanan atas sidebar dan konten */
+.sidebar-kepala {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+.ikon-tombol {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    color: inherit;
+    border-radius: 4px;
+    transition: background-color var(--sd-durasi) var(--sd-kurva);
+}
+.ikon-tombol .ikon-ui {
+    width: 18px;
+    height: 18px;
+}
+.ikon-tombol:hover {
+    color: inherit;
+    background: rgba(255, 255, 255, 0.16);
+}
+.ikon-tombol:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+.konten .ikon-tombol {
+    color: var(--sd-hitam);
+}
+.konten .ikon-tombol:hover {
+    background: #F3F4F6;
+}
+.konten-alat {
+    display: flex;
+    flex: 0 1 368px;
+    align-items: flex-start;
+    gap: 8px;
+}
+.konten-alat .konten-cari {
+    flex: 1;
+}
+
+/* Artikel: teks biasa, baris dan spasi dipertahankan */
+.artikel {
+    max-width: 760px;
+    margin-top: 32px;
+}
+.artikel-blok {
+    margin: 0 0 16px;
+    font-size: 15px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.artikel-kosong {
+    margin-top: 32px;
+    color: var(--sd-abu-teks);
+}
+textarea.area-catatan {
+    min-height: 60vh;
+    font-size: 15px;
+    line-height: 1.6;
+}
+.aksi-konten {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.tombol-batal {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 24px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sd-hitam);
+    text-decoration: none;
+    border: 1px solid var(--sd-garis);
+    border-radius: 4px;
+    transition: background-color var(--sd-durasi) var(--sd-kurva);
+}
+.tombol-batal:hover {
+    color: var(--sd-hitam);
+    background: #F3F4F6;
+}
+.tombol-batal:focus-visible {
+    outline: 2px solid var(--sd-hitam);
+    outline-offset: 2px;
+}
+
+/* ---------- Edit Sidebar ---------- */
+.menu-atur {
+    margin-top: 24px;
+    font-size: 13px;
+}
+.atur-judul-bagian {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.atur-pesan {
+    margin: 0 0 8px;
+    padding: 6px 8px;
+    color: var(--sd-merah-tua);
+    background: #fff;
+    border-radius: 4px;
+}
+.atur-daftar {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.atur-baris {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    border-radius: 4px;
+}
+.atur-baris.digeser {
+    background: rgba(255, 255, 255, 0.18);
+    outline: 1px dashed #fff;
+}
+.atur-pegangan,
+.atur-ganti,
+.atur-hapus {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 40px;
+    padding: 0;
+    color: #fff;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    transition: background-color var(--sd-durasi) var(--sd-kurva);
+}
+.atur-pegangan .ikon-ui,
+.atur-ganti .ikon-ui,
+.atur-hapus .ikon-ui {
+    width: 16px;
+    height: 16px;
+}
+.atur-pegangan {
+    cursor: grab;
+    touch-action: none;
+}
+.atur-pegangan:hover,
+.atur-ganti:hover,
+.atur-hapus:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+.atur-pegangan:focus-visible,
+.atur-ganti:focus-visible,
+.atur-hapus:focus-visible,
+.atur-tambah:focus-visible,
+.atur-nama:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+}
+.atur-nama {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 8px;
+    font-size: 14px;
+    color: #fff;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+}
+.atur-nama:not([readonly]) {
+    color: var(--sd-hitam);
+    background: #fff;
+    border-color: #fff;
+}
+.atur-status {
+    margin: 4px 0 0;
+    font-size: 12px;
+}
+.atur-status:empty {
+    display: none;
+}
+.atur-tambah {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    margin: 8px 0 20px;
+    padding: 0 8px;
+    font-size: 14px;
+    color: #fff;
+    background: none;
+    border: 1px dashed rgba(255, 255, 255, 0.7);
+    border-radius: 4px;
+}
+.atur-tambah .ikon-ui {
+    width: 16px;
+    height: 16px;
+}
+.atur-tambah:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+.menu-atur .diedit-aksi a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 4px;
+}
+.menu-atur .diedit-aksi a:focus-visible,
+.menu-atur .diedit-aksi button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+@media (max-width: 767.98px) {
+    .konten-alat {
+        flex-basis: auto;
+    }
+    .aksi-konten .tombol-simpan {
+        width: auto;
+        flex: 1;
+    }
+    .tombol-batal {
+        min-height: 44px;
+    }
+    .atur-nama {
+        height: 40px;
+        font-size: 16px;
+    }
+    .menu-atur .diedit-aksi a,
+    .menu-atur .diedit-aksi button {
+        min-height: 40px;
+    }
+}

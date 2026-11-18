@@ -1,0 +1,599 @@
+/* Dashboard Perawatan. Dimuat setelah sidadu.css, hanya pada layouts/dashboard. */
+
+:root {
+    --sd-sidebar: 280px;
+    --sd-garis: #D1D5DB;
+    --sd-abu-teks: #6B7280;
+    --sd-merah-tua: #B91C1C;
+}
+
+.dasbor {
+    flex: 1;
+    display: flex;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    --bs-offcanvas-width: min(300px, 85vw);
+    --bs-offcanvas-bg: var(--sd-merah);
+    --bs-offcanvas-color: #fff;
+    color: #fff;
+}
+/*
+ * Menu ponsel: geser masuk/keluar memakai transisi offcanvas Bootstrap dengan durasi SIDadu.
+ * Bootstrap hanya memakai variabel ini di bawah 992px (desktop sidebar diam) dan mematikannya
+ * sendiri untuk prefers-reduced-motion.
+ */
+.sidebar {
+    --bs-offcanvas-transition: transform var(--sd-durasi-gerak) var(--sd-kurva);
+}
+.offcanvas-backdrop.fade {
+    transition: opacity var(--sd-durasi-gerak) var(--sd-kurva);
+}
+
+.sidebar-isi {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: 32px 24px;
+    background: var(--sd-merah);
+}
+
+@media (min-width: 992px) {
+    .sidebar {
+        view-transition-name: sidebar; /* diam saat berpindah halaman (lihat sidadu.css) */
+        position: sticky;
+        top: 0;
+        flex: 0 0 var(--sd-sidebar);
+        width: var(--sd-sidebar);
+        height: 100vh;
+        height: 100dvh;
+        /* Menu panjang: seluruh sidebar ikut bergulir, bagian bawah tidak menumpuk menu */
+        overflow-y: auto;
+    }
+}
+@media (max-width: 991.98px) {
+    .sidebar .offcanvas-header {
+        justify-content: flex-end;
+        padding: 12px 16px 0;
+    }
+    .sidebar .btn-close {
+        box-sizing: border-box;
+        width: 40px;
+        height: 40px;
+        padding: 12px;
+        opacity: 1;
+    }
+    .sidebar .btn-close:focus {
+        box-shadow: none;
+        outline: 2px solid #fff;
+    }
+    .sidebar-isi {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding-top: 8px;
+    }
+}
+
+.sidebar-identitas span {
+    display: block;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.sidebar-identitas .sidebar-modul {
+    margin-bottom: 4px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.sidebar-identitas .sidebar-nama {
+    font-size: 16px;
+}
+.sidebar-identitas .sidebar-tahun {
+    font-size: 13px;
+}
+
+/* Kotak pencarian (sidebar dan konten) */
+.kotak-cari {
+    position: relative;
+}
+.kotak-cari .ikon-ui {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 16px;
+    height: 16px;
+    transform: translateY(-50%);
+    color: var(--sd-abu-teks);
+    pointer-events: none;
+}
+.kotak-cari .form-control {
+    height: 40px;
+    padding-left: 36px;
+}
+.sidebar-cari {
+    margin: 24px 0;
+}
+.sidebar-cari .ikon-ui {
+    color: var(--sd-hitam);
+}
+.sidebar-cari .form-control {
+    border-color: #fff;
+}
+.sidebar-cari .form-control::placeholder {
+    color: var(--sd-hitam);
+}
+
+/* Menu */
+.menu,
+.submenu {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+/*
+ * Grup buka-tutup, diatur oleh aria-expanded tombol grup (JS hanya mengubah atribut itu).
+ * Tinggi dianimasikan lewat baris grid 0fr <-> 1fr, jadi tidak ada batas max-height yang
+ * bisa memotong isi. visibility menunda penyembunyian sampai gerakan tutup selesai; menu
+ * yang tertutup keluar dari urutan Tab dan pembaca layar. Klik cepat hanya membalik transisi.
+ */
+.submenu-bungkus {
+    display: grid;
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition:
+        grid-template-rows var(--sd-durasi-gerak) var(--sd-kurva),
+        visibility 0s linear 0s;
+}
+.menu-grup-tombol[aria-expanded="false"] + .submenu-bungkus {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+        grid-template-rows var(--sd-durasi-gerak) var(--sd-kurva),
+        visibility 0s linear var(--sd-durasi-gerak);
+}
+/* Saat "Cari menu" berisi, grup langsung buka/tutup tanpa gerakan agar tidak bertabrakan dengan ketikan */
+.menu-dicari .submenu-bungkus {
+    transition: none;
+}
+.submenu {
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+/* Jarak 4px di atas anak pertama yang tampil, ikut tergulung saat grup tertutup */
+.submenu::before {
+    content: "";
+}
+.menu-tautan {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 14px;
+    line-height: 1.3;
+    color: #fff;
+    text-align: left;
+    text-decoration: none;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    transition:
+        background-color var(--sd-durasi) var(--sd-kurva),
+        border-color var(--sd-durasi) var(--sd-kurva);
+}
+.menu-tautan:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+}
+.menu-tautan:focus-visible,
+.sidebar-kembali:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+.menu-tautan.aktif {
+    font-weight: 600;
+    border-color: #fff;
+}
+.submenu .menu-tautan {
+    padding-left: 32px;
+}
+.menu-grup-tombol .ikon-ui {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    transition: transform var(--sd-durasi-gerak) var(--sd-kurva);
+}
+.menu-grup-tombol[aria-expanded="true"] .ikon-ui {
+    transform: rotate(90deg);
+}
+.menu-kosong {
+    margin: 8px 12px 0;
+    font-size: 14px;
+}
+
+/* Bagian bawah sidebar */
+.sidebar-bawah {
+    margin-top: auto;
+    padding-top: 40px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.sidebar-kembali {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    font-size: 14px;
+    color: #fff;
+    /* Tetap putih (biru muda kurang terbaca di atas merah); garis bawah muncul lembut saat hover */
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--sd-durasi) var(--sd-kurva);
+}
+.sidebar-kembali:hover {
+    color: #fff;
+    text-decoration-color: currentColor;
+}
+.sidebar-kembali .ikon-ui {
+    width: 20px;
+    height: 20px;
+}
+.sidebar-bawah hr {
+    margin: 12px 0 16px;
+    border-color: #fff;
+    opacity: 0.6;
+}
+.sidebar-bawah p {
+    margin: 0 0 16px;
+}
+.sidebar-bawah p:last-child {
+    margin-bottom: 0;
+}
+
+/* Editor "Terakhir diedit" */
+.diedit-baca {
+    overflow-wrap: anywhere;
+}
+.diedit-pensil {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    /* Area klik 32px tanpa menambah tinggi baris teks 12px dan tanpa menutupi nilai di kirinya */
+    margin: -9px -8px -9px -2px;
+    padding: 0;
+    vertical-align: middle;
+    color: #fff;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    transition: background-color var(--sd-durasi) var(--sd-kurva);
+}
+.diedit-pensil .ikon-ui {
+    width: 14px;
+    height: 14px;
+}
+.diedit-pensil:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+.diedit-pensil:focus-visible,
+.diedit-aksi button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+.diedit-pensil:focus-visible {
+    outline-offset: -2px;
+}
+/* .diedit-berganti dipasang JS saat baca/edit ditukar, agar tidak memudar setiap halaman dimuat */
+.diedit-berganti .diedit-baca:not([hidden]),
+.diedit-berganti .diedit-form:not([hidden]) {
+    animation: sd-pudar var(--sd-durasi-gerak) var(--sd-kurva);
+}
+@keyframes sd-pudar {
+    from {
+        opacity: 0;
+    }
+}
+.diedit-label {
+    display: block;
+    margin-bottom: 6px;
+}
+.sidebar .diedit-input {
+    height: 36px;
+    padding: 6px 10px;
+    font-size: 13px;
+    border-color: #fff;
+}
+.diedit-aksi {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+.diedit-aksi button {
+    min-height: 32px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 4px;
+    transition: background-color var(--sd-durasi) var(--sd-kurva);
+}
+.diedit-simpan {
+    color: var(--sd-merah-tua);
+    background: #fff;
+    border: 1px solid #fff;
+}
+.diedit-simpan:hover {
+    background: #FEE2E2;
+}
+.diedit-batal {
+    color: #fff;
+    background: none;
+    border: 1px solid #fff;
+}
+.diedit-batal:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+.diedit-aksi button:disabled {
+    opacity: 0.7;
+}
+.sidebar-bawah .diedit-pesan {
+    margin: 8px 0 0;
+    padding: 6px 8px;
+    color: var(--sd-merah-tua);
+    background: #fff;
+    border-radius: 4px;
+}
+.sidebar-bawah .diedit-pesan:empty {
+    display: none;
+}
+
+/* ---------- Bilah atas ponsel ---------- */
+.dasbor-bar {
+    view-transition-name: bilah; /* diam saat berpindah halaman */
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px;
+    color: #fff;
+    background: var(--sd-merah);
+}
+/* Menu ponsel terbuka: bilah ikut memudar bersama halaman, agar tidak tergambar di atas menu */
+body:has(.sidebar.show) .dasbor-bar {
+    view-transition-name: none;
+}
+.dasbor-bar-nama {
+    font-size: 15px;
+    font-weight: 600;
+}
+.dasbor-bar-tombol {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 15px;
+    color: #fff;
+    background: none;
+    border: 1px solid #fff;
+    border-radius: 4px;
+}
+.dasbor-bar-tombol .ikon-ui {
+    width: 20px;
+    height: 20px;
+}
+.dasbor-bar-tombol:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* ---------- Konten ---------- */
+.konten {
+    flex: 1;
+    min-width: 0;
+    padding: 32px;
+}
+
+.konten-kepala {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+}
+.konten-grup {
+    margin: 0 0 4px;
+    font-size: 12px;
+    color: var(--sd-abu-teks);
+}
+.konten-judul {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+}
+.konten-cari {
+    flex: 0 1 320px;
+}
+.cari-status {
+    min-height: 0;
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--sd-abu-teks);
+}
+.cari-status:empty {
+    display: none;
+}
+
+/* Formulir */
+.form-control {
+    font-size: 14px;
+    color: var(--sd-hitam);
+    border: 1px solid var(--sd-garis);
+    border-radius: 4px;
+}
+.form-control::placeholder {
+    color: #9CA3AF;
+}
+/* Fokus jelas tanpa bayangan */
+.form-control:focus {
+    border-color: var(--sd-hitam);
+    outline: 1px solid var(--sd-hitam);
+    box-shadow: none;
+}
+
+.formulir {
+    margin-top: 32px;
+}
+.blok {
+    margin-bottom: 32px;
+}
+.blok:last-of-type {
+    margin-bottom: 24px;
+}
+.judul-bagian {
+    display: block;
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 600;
+}
+h2.judul-bagian {
+    margin-bottom: 16px;
+}
+.grid-isian {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+}
+.label-isian {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+.grid-isian .form-control {
+    height: 40px;
+}
+
+/* textarea.* agar mengalahkan min-height bawaan textarea.form-control Bootstrap */
+textarea.area {
+    min-height: 104px;
+    padding: 10px 12px;
+    resize: vertical;
+    field-sizing: content; /* textarea ikut memanjang sesuai isi (browser yang mendukung) */
+}
+textarea.area-pendek {
+    min-height: 64px;
+}
+textarea.area-luas {
+    min-height: 200px;
+}
+
+.tombol-simpan {
+    min-height: 40px;
+    padding: 0 32px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--sd-merah);
+    border: 0;
+    border-radius: 4px;
+    transition: background-color var(--sd-durasi) var(--sd-kurva);
+}
+.tombol-simpan:hover {
+    background: var(--sd-merah-tua);
+}
+.tombol-simpan:focus-visible {
+    outline: 2px solid var(--sd-hitam);
+    outline-offset: 2px;
+}
+
+/* Pesan */
+.pesan-berhasil {
+    margin: 16px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #15803D;
+}
+.pesan-gagal {
+    margin-top: 16px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--sd-merah-tua);
+    background: #FEF2F2;
+    border: 1px solid #FCA5A5;
+    border-radius: 4px;
+}
+
+.tertahan-keterangan {
+    margin: -4px 0 16px;
+    font-size: 13px;
+    color: var(--sd-abu-teks);
+}
+textarea[readonly] {
+    background: #F9FAFB;
+}
+
+/* Hasil "Cari di halaman ini" */
+.cocok {
+    background: #FEF9C3;
+    outline: 4px solid #FEF9C3;
+    border-radius: 2px;
+}
+.cocok-aktif {
+    outline: 2px solid var(--sd-hitam);
+    outline-offset: 4px;
+}
+
+/* ---------- Ponsel ---------- */
+@media (max-width: 767.98px) {
+    .konten {
+        padding: 24px 16px;
+    }
+    .konten-kepala {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .konten-cari {
+        flex-basis: auto;
+    }
+    .konten-judul {
+        font-size: 22px;
+    }
+    .formulir {
+        margin-top: 24px;
+    }
+    .grid-isian {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+    /* 16px mencegah browser ponsel memperbesar halaman saat field disentuh */
+    .form-control {
+        font-size: 16px;
+    }
+    .label-isian {
+        font-size: 14px;
+    }
+    .sidebar .diedit-input {
+        height: 40px;
+        font-size: 16px;
+    }
+    .tombol-simpan {
+        min-height: 44px;
+        width: 100%;
+    }
+}

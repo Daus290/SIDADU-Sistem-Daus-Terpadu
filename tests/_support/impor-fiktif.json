@@ -1,0 +1,24 @@
+{
+    "versi": 1,
+    "kendaraan": "supra-gtr-2019",
+    "perawatan": {
+        "ringkasan": {
+            "pekerjaan_selanjutnya": "FIKTIF baris satu\nFIKTIF baris dua",
+            "interval_servis": "",
+            "biaya_servis": "FIKTIF Rp 1"
+        },
+        "oli-mesin": {
+            "kapasitas": "FIKTIF 9 L",
+            "harga": "FIKTIF Rp 2",
+            "catatan_lengkap": "FIKTIF “kutip” 🙂\n\nparagraf dua"
+        }
+    },
+    "catatan": {
+        "buku": "kendaraan",
+        "halaman": [
+            { "kunci": "fiktif-pengalaman", "judul": "Fiktif Pengalaman", "isi": "FIKTIF isi satu\n\nFIKTIF paragraf <b>dua</b>" },
+            { "kunci": "fiktif-forum", "judul": "Fiktif Forum", "isi": "FIKTIF forum" }
+        ]
+    },
+    "tinjau": ["FIKTIF: contoh butir tinjau"]
+}
