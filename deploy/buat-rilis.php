@@ -29,7 +29,7 @@ function berhenti(string $pesan): never
     exit(1);
 }
 
-function salin(string $dari, string $ke, array $abaikan = []): void
+function salin(string $dari, string $ke): void
 {
     if (is_file($dari)) {
         @mkdir(dirname($ke), 0755, true);
@@ -39,12 +39,7 @@ function salin(string $dari, string $ke, array $abaikan = []): void
     }
     $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dari, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
     foreach ($it as $f) {
-        $rel = str_replace('\\', '/', substr($f->getPathname(), strlen($dari) + 1));
-        foreach ($abaikan as $pola) {
-            if (fnmatch($pola, $rel)) {
-                continue 2;
-            }
-        }
+        $rel    = str_replace('\\', '/', substr($f->getPathname(), strlen($dari) + 1));
         $tujuan = $ke . '/' . $rel;
         $f->isDir() ? @mkdir($tujuan, 0755, true) : salin($f->getPathname(), $tujuan);
     }

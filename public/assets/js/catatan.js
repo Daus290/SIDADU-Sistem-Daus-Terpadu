@@ -44,7 +44,7 @@
         return kontrol ? (el.querySelector('label') || {}).textContent + ' ' + kontrol.value : el.textContent;
     }
 
-    function cariDiHalaman() {
+    function cariIsi() {
         var q = normal(cariHalaman.value);
         unit.forEach(function (el) { el.classList.remove('cocok', 'cocok-aktif'); });
         hasil = [];
@@ -61,7 +61,7 @@
     }
 
     if (cariHalaman) {
-        cariHalaman.addEventListener('input', cariDiHalaman);
+        cariHalaman.addEventListener('input', cariIsi);
         cariHalaman.addEventListener('keydown', function (e) {
             if (e.key !== 'Enter' || hasil.length === 0) {
                 return;
@@ -93,7 +93,7 @@
         formulir.addEventListener('input', function () {
             adaPerubahan = true;
             if (cariHalaman && cariHalaman.value !== '') {
-                cariDiHalaman();
+                cariIsi();
             }
         });
         formulir.addEventListener('submit', function () { mengirim = true; });
@@ -104,7 +104,7 @@
     if (!atur) {
         window.addEventListener('pageshow', function () {
             if (cariMenu) { cariMenu.value = ''; saringMenu(); }
-            if (cariHalaman) { cariHalaman.value = ''; cariDiHalaman(); }
+            if (cariHalaman) { cariHalaman.value = ''; cariIsi(); }
         });
         return;
     }

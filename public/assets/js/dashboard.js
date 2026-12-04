@@ -133,15 +133,15 @@
         return (label ? label.textContent : '') + ' ' + kontrol.value;
     }
 
-    function bersihkanTanda() {
+    function resetTanda() {
         unit.forEach(function (el) { el.classList.remove('cocok', 'cocok-aktif'); });
         hasil = [];
         posisi = -1;
     }
 
-    function cariDiHalaman() {
+    function cariIsi() {
         var q = normal(cariHalaman.value);
-        bersihkanTanda();
+        resetTanda();
 
         if (q === '') {
             status.textContent = '';
@@ -155,7 +155,7 @@
             : hasil.length + ' hasil. Tekan Enter untuk menuju hasil.';
     }
 
-    function keHasilBerikutnya() {
+    function hasilBerikut() {
         if (hasil.length === 0) {
             return;
         }
@@ -168,11 +168,11 @@
         status.textContent = 'Hasil ' + (posisi + 1) + ' dari ' + hasil.length + '. Enter untuk hasil berikutnya.';
     }
 
-    cariHalaman.addEventListener('input', cariDiHalaman);
+    cariHalaman.addEventListener('input', cariIsi);
     cariHalaman.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
             e.preventDefault();
-            keHasilBerikutnya();
+            hasilBerikut();
         }
     });
 
@@ -180,7 +180,7 @@
     if (formulir) {
         formulir.addEventListener('input', function () {
             if (cariHalaman.value !== '') {
-                cariDiHalaman();
+                cariIsi();
             }
         });
     }
@@ -225,7 +225,7 @@
             bukaEditor(false);
         };
 
-        var aturMengirim = function (aktif) {
+        var setKirim = function (aktif) {
             mengirim = aktif;
             dieditInput.readOnly = aktif;
             dieditSimpan.disabled = aktif;
@@ -236,14 +236,14 @@
 
         // Tulisan di input tetap ada agar bisa dicoba lagi.
         var gagal = function (pesan) {
-            aturMengirim(false);
+            setKirim(false);
             dieditPesan.textContent = pesan;
             dieditInput.focus();
         };
 
         // Server mengganti token CSRF setiap POST: perbarui token formulir utama dan editor,
         // agar Simpan formulir utama sesudahnya tidak ditolak.
-        var perbaruiToken = function (csrf) {
+        var setCsrf = function (csrf) {
             document.querySelectorAll('input[type="hidden"]').forEach(function (el) {
                 if (el.name === csrf.nama) {
                     el.value = csrf.hash;
@@ -268,7 +268,7 @@
             }
 
             var data = new URLSearchParams(new FormData(dieditForm));
-            aturMengirim(true);
+            setKirim(true);
             dieditPesan.textContent = '';
 
             fetch(dieditForm.action, {
@@ -284,11 +284,11 @@
                 var j = r.json;
 
                 if (j && j.csrf && typeof j.csrf.nama === 'string' && typeof j.csrf.hash === 'string') {
-                    perbaruiToken(j.csrf);
+                    setCsrf(j.csrf);
                 }
 
                 if (r.status === 200 && j && j.ok === true && typeof j.nilai === 'string') {
-                    aturMengirim(false);
+                    setKirim(false);
                     dieditNilai.textContent = j.nilai;
                     dieditInput.value = j.nilai;
                     dieditInput.defaultValue = j.nilai;
@@ -311,6 +311,6 @@
         cariMenu.value = '';
         saringMenu();
         cariHalaman.value = '';
-        cariDiHalaman();
+        cariIsi();
     });
 }());

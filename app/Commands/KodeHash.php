@@ -34,8 +34,8 @@ class KodeHash extends BaseCommand
         }
 
         if ($this->terminal()) {
-            $kode  = $this->bacaTersembunyi('Kode akses: ');
-            $ulang = $this->bacaTersembunyi('Ulangi kode: ');
+            $kode  = $this->bacaKode('Kode akses: ');
+            $ulang = $this->bacaKode('Ulangi kode: ');
 
             if ($kode === null || $ulang === null) {
                 CLI::error('Input tersembunyi tidak tersedia di terminal ini. Coba di cPanel Terminal atau PowerShell.');
@@ -93,7 +93,7 @@ class KodeHash extends BaseCommand
         return function_exists('posix_isatty') && posix_isatty(STDIN);
     }
 
-    private function bacaTersembunyi(string $prompt): ?string
+    private function bacaKode(string $prompt): ?string
     {
         if (DIRECTORY_SEPARATOR === '\\') {
             return $this->bacaWindows($prompt);
