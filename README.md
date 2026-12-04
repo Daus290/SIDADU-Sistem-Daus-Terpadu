@@ -1,5 +1,5 @@
 # SIDadu
 
-Sistem Daus Terpadu, website pribadi untuk merapikan catatan yang sebelumnya ada di Google Keep.
+Sistem Daus Terpadu, website perawatan kendaraan untuk merapikan catatan perawatan kendaraan yang berhamburan menjadi rapi.
 
 https://sidadu.my.id
