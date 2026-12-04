@@ -18,6 +18,9 @@ class CatatanModel extends Model
 
     public const POLA_KUNCI = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
+    /** @var list<string> */
+    private const KUNCI_TERCADANG = ['ekspor-pdf'];
+
     /**
      * @return list<array{kunci: string, judul: string}>
      */
@@ -26,6 +29,21 @@ class CatatanModel extends Model
         return array_map(
             static fn (array $b): array => ['kunci' => $b['kunci'], 'judul' => $b['judul']],
             $this->jalankan('SELECT kunci, judul FROM catatan_halaman WHERE buku = ? ORDER BY urutan, id', [$buku])->getResultArray(),
+        );
+    }
+
+    /**
+     * @return list<array{kunci: string, judul: string, isi: string}>
+     */
+    public function ambilSemua(string $buku): array
+    {
+        return array_map(
+            static fn (array $b): array => [
+                'kunci' => $b['kunci'],
+                'judul' => $b['judul'],
+                'isi'   => (string) $b['isi'],
+            ],
+            $this->jalankan('SELECT kunci, judul, isi FROM catatan_halaman WHERE buku = ? ORDER BY urutan, id', [$buku])->getResultArray(),
         );
     }
 
@@ -156,7 +174,7 @@ class CatatanModel extends Model
         $dasar = $dasar === '' ? 'catatan' : $dasar;
 
         $kunci = $dasar;
-        for ($i = 2; in_array($kunci, $terpakai, true); $i++) {
+        for ($i = 2; in_array($kunci, self::KUNCI_TERCADANG, true) || in_array($kunci, $terpakai, true); $i++) {
             $kunci = $dasar . '-' . $i;
         }
 

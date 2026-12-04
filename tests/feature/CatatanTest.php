@@ -135,6 +135,35 @@ final class CatatanTest extends CIUnitTestCase
         $this->assertSame('', $this->model()->ambil('kendaraan', 'contoh-pengalaman')['isi']);
     }
 
+    public function testTanpaPlaceholderJumlahBarisKosongDanSimbolPanahUtuh(): void
+    {
+        $this->siapkanDua();
+
+        // Tidak ada atribut placeholder di halaman Catatan (baca, konten, sidebar),
+        // sementara kotak pencarian tetap punya aria-label.
+        foreach (['kendaraan/catatan/contoh-forum', 'kendaraan/catatan/contoh-forum?mode=konten', 'kendaraan/catatan/contoh-forum?mode=sidebar'] as $url) {
+            $badan = (string) $this->get($url)->response()->getBody();
+            $this->assertStringNotContainsString('placeholder=', $badan, $url);
+        }
+        $badanBaca = (string) $this->get('kendaraan/catatan/contoh-forum')->response()->getBody();
+        $this->assertStringContainsString('id="cari-menu" type="search" aria-label="Cari menu"', $badanBaca);
+        $this->assertStringContainsString('id="cari-halaman" type="search" aria-label="Cari di halaman ini"', $badanBaca);
+
+        // 1 baris kosong, 2 baris kosong, dan simbol panah/salinan Google Keep tersimpan & tampil utuh.
+        $isi = "tes tes\ntes\n\ntes --> panah ==> ganda\n\n\ntes -> => <--> <==> → ⇒ • ✓ <= >= <>";
+        $this->kirimIsi('contoh-forum', str_replace("\n", "\r\n", $isi))
+            ->assertRedirectTo(site_url('kendaraan/catatan/contoh-forum'));
+
+        $this->assertSame($isi, $this->model()->ambil('kendaraan', 'contoh-forum')['isi']);
+
+        $tampil = (string) $this->get('kendaraan/catatan/contoh-forum')->response()->getBody();
+        $this->assertSame(3, substr_count($tampil, 'class="artikel-blok" data-cari'));
+        // 1 jeda setelah blok 1 + 2 jeda setelah blok 2 = total 3 .artikel-jeda.
+        $this->assertSame(3, substr_count($tampil, '<div class="artikel-jeda" aria-hidden="true"></div>'));
+        $this->assertStringContainsString('tes --&gt; panah ==&gt; ganda', $tampil);
+        $this->assertStringContainsString('tes -&gt; =&gt; &lt;--&gt; &lt;==&gt; → ⇒ • ✓ &lt;= &gt;= &lt;&gt;', $tampil);
+    }
+
     public function testIsiBentrokTidakMenimpa(): void
     {
         $this->siapkanDua();
@@ -265,5 +294,60 @@ final class CatatanTest extends CIUnitTestCase
 
         $this->seeNumRecords(0, 'perawatan_nilai', []);
         $this->get('kendaraan/perawatan/supra-gtr-2019')->assertOK();
+    }
+
+    public function testEksporPdfCatatanMemuatSeluruhHalamanFormatCourierDanEscape(): void
+    {
+        // Tombol Ekspor PDF tampil di sidebar mode baca, tidak di mode Edit Sidebar.
+        $baca = $this->get('kendaraan/catatan');
+        $baca->assertOK();
+        $baca->assertSee('Ekspor PDF');
+        $this->assertMatchesRegularExpression('#href="[^"]*/kendaraan/catatan/ekspor-pdf"#', (string) $baca->response()->getBody());
+        $this->assertStringNotContainsString('/kendaraan/catatan/ekspor-pdf', (string) $this->get('kendaraan/catatan?mode=sidebar')->response()->getBody());
+
+        // Keadaan kosong tetap bisa dibuka tanpa galat.
+        $kosong = $this->get('kendaraan/catatan/ekspor-pdf');
+        $kosong->assertOK();
+        $kosong->assertSee('Belum ada catatan.');
+
+        // Siapkan dua halaman catatan + menu bernama "Ekspor PDF" tidak boleh bentrok dengan rute ekspor-pdf.
+        $this->siapkanDua();
+        $this->kirimMenu(
+            [['contoh-pengalaman', 'Contoh Pengalaman'], ['contoh-forum', 'Contoh Forum'], ['', 'Ekspor PDF']],
+            [],
+            '4 Desember 2026',
+        )->assertRedirectTo(site_url('kendaraan/catatan'));
+        $this->assertSame('ekspor-pdf-2', $this->model()->daftar('kendaraan')[2]['kunci']);
+
+        $this->kirimIsi('contoh-pengalaman', "Baris satu --> panah\n\nBaris dua <script>x()</script> & \"kutip\"");
+        // contoh-forum dibiarkan kosong agar teruji menampilkan "-".
+
+        $hasil = $this->get('kendaraan/catatan/ekspor-pdf');
+        $hasil->assertOK();
+        $badan = (string) $hasil->response()->getBody();
+
+        // Format cetak Courier New 12pt, line-height 1.5, margin 0, judul rata tengah memakai "-".
+        $this->assertStringContainsString('Courier New', $badan);
+        $this->assertStringContainsString('font-size: 12pt', $badan);
+        $this->assertStringContainsString('line-height: 1.5', $badan);
+        $this->assertStringContainsString('margin: 0', $badan);
+        $this->assertStringContainsString('text-align: center', $badan);
+        $this->assertStringContainsString('@top-center', $badan);
+        $this->assertStringContainsString('<title>Catatan Kendaraan - SIDadu</title>', $badan);
+        $this->assertMatchesRegularExpression('#<header class="dokumen-kepala">\s*<h1>Catatan Kendaraan - SIDadu</h1>\s*<p>Terakhir diedit: 4 Desember 2026</p>#', $badan);
+
+        // Pemisah antar sidebar (2 garis pemisah untuk 3 halaman) dan escaping bekerja.
+        $this->assertStringContainsString('border-top: 1px solid #000', $badan);
+        $this->assertSame(2, substr_count($badan, '<hr class="pemisah-sidebar">'));
+        $this->assertStringContainsString('<h2>Contoh Pengalaman:</h2>', $badan);
+        $this->assertStringContainsString("Baris satu --&gt; panah\n\nBaris dua &lt;script&gt;x()&lt;/script&gt; &amp; &quot;kutip&quot;</p>", $badan);
+        $this->assertStringNotContainsString('<script>x()', $badan);
+        $this->assertMatchesRegularExpression('#<hr class="pemisah-sidebar">\s*<h2>Contoh Forum:</h2>\s*<p>-</p>#', $badan);
+
+        // Database gagal menghasilkan 503 tanpa dokumen kosong palsu.
+        Database::forge($this->db)->dropTable('catatan_halaman');
+        $gagal = $this->get('kendaraan/catatan/ekspor-pdf');
+        $gagal->assertStatus(503);
+        $gagal->assertSee('tidak dapat dimuat');
     }
 }

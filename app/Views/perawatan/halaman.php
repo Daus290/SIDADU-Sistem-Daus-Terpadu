@@ -23,7 +23,7 @@ foreach ($field as $kunci => $f) {
     <div class="konten-cari">
         <div class="kotak-cari">
             <?= view('partials/ikon_ui', ['nama' => 'cari']) ?>
-            <input class="form-control" id="cari-halaman" type="search" placeholder="Cari di halaman ini..." aria-label="Cari di halaman ini" aria-describedby="cari-halaman-status" autocomplete="off">
+            <input class="form-control" id="cari-halaman" type="search" aria-label="Cari di halaman ini" aria-describedby="cari-halaman-status" autocomplete="off">
         </div>
         <p class="cari-status" id="cari-halaman-status" aria-live="polite"></p>
     </div>
@@ -59,7 +59,7 @@ foreach ($field as $kunci => $f) {
                 <?php foreach ($b['field'] as $kunci => $f): ?>
                     <div class="blok isian" data-cari>
                         <label class="judul-bagian" for="f-<?= esc($kunci, 'attr') ?>"><?= esc($f['label']) ?></label>
-                        <textarea class="form-control area<?= isset($f['tinggi']) ? ' area-' . esc($f['tinggi'], 'attr') : '' ?>" id="f-<?= esc($kunci, 'attr') ?>" name="<?= esc($kunci, 'attr') ?>" placeholder="<?= esc($f['contoh'], 'attr') ?>" maxlength="<?= $panjangArea ?>"><?= "\n" /* dibuang parser HTML, menjaga baris kosong di awal nilai */ ?><?= esc($nilai[$kunci] ?? '') ?></textarea>
+                        <textarea class="form-control area<?= isset($f['tinggi']) ? ' area-' . esc($f['tinggi'], 'attr') : '' ?>" id="f-<?= esc($kunci, 'attr') ?>" name="<?= esc($kunci, 'attr') ?>" maxlength="<?= $panjangArea ?>"><?= "\n" /* dibuang parser HTML, menjaga baris kosong di awal nilai */ ?><?= esc($nilai[$kunci] ?? '') ?></textarea>
                     </div>
                 <?php endforeach ?>
             <?php else: ?>
@@ -69,9 +69,9 @@ foreach ($field as $kunci => $f) {
                     <?php endif ?>
                     <div class="grid-isian">
                         <?php foreach ($b['field'] as $kunci => $f): ?>
-                            <div class="isian" data-cari>
+                            <div class="isian<?= ! empty($f['baris_baru']) ? ' isian-baris-baru' : '' ?>" data-cari>
                                 <label class="label-isian" for="f-<?= esc($kunci, 'attr') ?>"><?= esc($f['label']) ?></label>
-                                <input class="form-control" id="f-<?= esc($kunci, 'attr') ?>" name="<?= esc($kunci, 'attr') ?>" type="text" value="<?= esc($nilai[$kunci] ?? '', 'attr') ?>" placeholder="<?= esc($f['contoh'], 'attr') ?>" maxlength="<?= $panjangTeks ?>">
+                                <input class="form-control" id="f-<?= esc($kunci, 'attr') ?>" name="<?= esc($kunci, 'attr') ?>" type="text" value="<?= esc($nilai[$kunci] ?? '', 'attr') ?>" maxlength="<?= isset($f['gabungan']) ? $panjangGabung : $panjangTeks ?>">
                             </div>
                         <?php endforeach ?>
                     </div>

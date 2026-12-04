@@ -34,14 +34,35 @@ class Catatan extends BaseController
 
     public function halaman(string $kunci): ResponseInterface|string
     {
-        $this->periksaKunci($kunci);
+        $this->cekKunci($kunci);
 
         return $this->tampil($kunci);
     }
 
-    public function simpanKonten(string $kunci): RedirectResponse|ResponseInterface|string
+    public function eksporPdf(): ResponseInterface|string
     {
-        $this->periksaKunci($kunci);
+        $model = model(CatatanModel::class);
+
+        try {
+            $halaman = $model->ambilSemua(self::BUKU);
+            $meta    = $model->terakhirDiedit(self::BUKU);
+        } catch (Throwable $e) {
+            $this->catat('mengekspor', $e);
+
+            return $this->response->setStatusCode(503)->setBody(view('catatan/gagal', ['judul' => 'Catatan']));
+        }
+
+        return view('catatan/ekspor_pdf', [
+            'judulDokumen'   => 'Catatan Kendaraan - SIDadu',
+            'halaman'        => $halaman,
+            'terakhirDiedit' => $meta,
+            'kembaliUrl'     => site_url('kendaraan/catatan'),
+        ]);
+    }
+
+    public function simpanIsi(string $kunci): RedirectResponse|ResponseInterface|string
+    {
+        $this->cekKunci($kunci);
 
         $kirim = $this->request->getPost() ?? [];
         unset($kirim[csrf_token()]);
@@ -56,8 +77,8 @@ class Catatan extends BaseController
             return $this->tampil($kunci, ['mode' => 'konten', 'galat' => 'Belum tersimpan: isian tidak sah.', 'status' => 400, 'kunciForm' => true]);
         }
 
-        // Textarea browser mengirim CRLF; disimpan sebagai LF agar konsisten.
-        $isi = str_replace("\r\n", "\n", $isi);
+        // Textarea browser mengirim CRLF (dan salinan teks lama bisa memuat CR); disimpan sebagai LF agar konsisten.
+        $isi = str_replace(["\r\n", "\r"], "\n", $isi);
 
         if (mb_strlen($isi) > self::PANJANG_ISI) {
             return $this->tampil($kunci, ['mode' => 'konten', 'galat' => 'Belum tersimpan: isi melebihi ' . number_format(self::PANJANG_ISI, 0, ',', '.') . ' karakter.', 'status' => 400, 'isiKirim' => $isi, 'asalKirim' => $asal]);
@@ -222,7 +243,7 @@ class Catatan extends BaseController
         return $status === 200 ? $html : $this->response->setStatusCode($status)->setBody($html);
     }
 
-    private function periksaKunci(string $kunci): void
+    private function cekKunci(string $kunci): void
     {
         if (strlen($kunci) > 64 || preg_match(CatatanModel::POLA_KUNCI, $kunci) !== 1) {
             throw PageNotFoundException::forPageNotFound();

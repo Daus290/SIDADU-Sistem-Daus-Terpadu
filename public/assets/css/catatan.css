@@ -61,11 +61,15 @@
     margin-top: 32px;
 }
 .artikel-blok {
-    margin: 0 0 16px;
+    margin: 0;
     font-size: 15px;
     line-height: 1.65;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+.artikel-jeda {
+    height: 1.65em;
+    font-size: 15px;
 }
 .artikel-kosong {
     margin-top: 32px;

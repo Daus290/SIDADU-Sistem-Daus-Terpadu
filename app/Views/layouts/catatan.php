@@ -53,7 +53,7 @@ $editSidebar = $mode === 'sidebar';
             <?php if (! $editSidebar): ?>
                 <div class="kotak-cari sidebar-cari">
                     <?= view('partials/ikon_ui', ['nama' => 'cari']) ?>
-                    <input class="form-control" id="cari-menu" type="search" placeholder="Cari menu..." aria-label="Cari menu" autocomplete="off">
+                    <input class="form-control" id="cari-menu" type="search" aria-label="Cari menu" autocomplete="off">
                 </div>
 
                 <nav class="sidebar-menu" aria-label="Menu Catatan">
@@ -68,6 +68,10 @@ $editSidebar = $mode === 'sidebar';
                     </ul>
                     <p class="menu-kosong" id="menu-kosong"<?= $menu === [] ? '' : ' hidden' ?>><?= $menu === [] ? 'Belum ada menu.' : 'Menu tidak ditemukan.' ?></p>
                 </nav>
+
+                <div class="sidebar-ekspor">
+                    <a class="sidebar-ekspor-tombol" href="<?= site_url('kendaraan/catatan/ekspor-pdf') ?>" target="_blank" rel="noopener">Ekspor PDF</a>
+                </div>
             <?php else: ?>
                 <?php /* Edit Sidebar: perubahan baru berlaku setelah Simpan; Batal kembali tanpa menyimpan. */ ?>
                 <form class="menu-atur" id="menu-atur" method="post" action="<?= site_url('kendaraan/catatan') ?>">

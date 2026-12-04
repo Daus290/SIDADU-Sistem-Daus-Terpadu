@@ -121,9 +121,6 @@
 .sidebar-cari .form-control {
     border-color: #fff;
 }
-.sidebar-cari .form-control::placeholder {
-    color: var(--sd-hitam);
-}
 
 /* Menu */
 .menu,
@@ -221,6 +218,37 @@
 .menu-kosong {
     margin: 8px 12px 0;
     font-size: 14px;
+}
+
+/* Tombol Ekspor PDF di bawah daftar menu */
+.sidebar-ekspor {
+    margin-top: 16px;
+}
+.sidebar-ekspor-tombol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 4px;
+    transition:
+        background-color var(--sd-durasi) var(--sd-kurva),
+        border-color var(--sd-durasi) var(--sd-kurva);
+}
+.sidebar-ekspor-tombol:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.14);
+    border-color: #fff;
+}
+.sidebar-ekspor-tombol:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
 }
 
 /* Bagian bawah sidebar */
@@ -447,9 +475,6 @@ body:has(.sidebar.show) .dasbor-bar {
     border: 1px solid var(--sd-garis);
     border-radius: 4px;
 }
-.form-control::placeholder {
-    color: #9CA3AF;
-}
 /* Fokus jelas tanpa bayangan */
 .form-control:focus {
     border-color: var(--sd-hitam);
@@ -479,6 +504,9 @@ h2.judul-bagian {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px 24px;
+}
+.isian-baris-baru {
+    grid-column: 1;
 }
 .label-isian {
     display: block;

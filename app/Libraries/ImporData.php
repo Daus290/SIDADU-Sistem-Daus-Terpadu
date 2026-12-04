@@ -223,8 +223,9 @@ final class ImporData
             if (! is_array($nilai)) {
                 $tolak("isi halaman {$halaman} harus objek");
             }
+            $kunciLama = $cfg->kunciLama($kendaraan, $halaman);
             foreach ($nilai as $k => $v) {
-                $f = $field[$k] ?? null;
+                $f = $field[$k] ?? $kunciLama[$k] ?? null;
                 if ($f === null) {
                     $tolak("field {$halaman}.{$k} tidak ada di konfigurasi");
                 }
@@ -235,7 +236,7 @@ final class ImporData
                 if (! $area && preg_match('/[\r\n]/', $v) === 1) {
                     $tolak("field satu baris {$halaman}.{$k} berisi baris baru");
                 }
-                if (mb_strlen($v) > ($area ? $cfg->panjangArea : $cfg->panjangTeks)) {
+                if (mb_strlen($v) > $cfg->batas($f)) {
                     $tolak("nilai {$halaman}.{$k} terlalu panjang");
                 }
             }

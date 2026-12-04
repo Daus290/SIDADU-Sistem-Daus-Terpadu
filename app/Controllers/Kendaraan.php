@@ -17,8 +17,6 @@ class Kendaraan extends BaseController
      */
     private const DAFTAR = [
         'supra-gtr-2019' => ['merek' => 'Honda', 'nama' => 'Supra GTR', 'tahun' => '2019', 'warna' => 'merah', 'ikon' => 'motor'],
-        'beat-2023'      => ['merek' => 'Honda', 'nama' => 'Beat', 'tahun' => '2023', 'warna' => 'hitam', 'ikon' => 'motor'],
-        'agya-2021'      => ['merek' => 'Toyota', 'nama' => 'Agya', 'tahun' => '2021', 'warna' => 'silver', 'ikon' => 'mobil'],
     ];
 
     public function index(): string
@@ -40,28 +38,16 @@ class Kendaraan extends BaseController
      */
     public function dashboard(string $kunci, ?string $halaman = null): ResponseInterface|string
     {
-        $k = self::DAFTAR[$kunci] ?? throw PageNotFoundException::forPageNotFound();
-
-        if (! isset(config(Perawatan::class)->halaman[$kunci])) {
-            // Sementara: dashboard kendaraan ini belum dibuat.
-            if ($halaman !== null) {
-                throw PageNotFoundException::forPageNotFound();
-            }
-
-            return view('belum_tersedia', [
-                'judul'       => "Perawatan {$k['nama']} {$k['tahun']}",
-                'keterangan'  => 'Dashboard Perawatan akan dibuat pada tahap berikutnya.',
-                'kembaliUrl'  => 'kendaraan/perawatan',
-                'kembaliTeks' => 'Kembali ke Pilihan Kendaraan',
-            ]);
+        if (! isset(self::DAFTAR[$kunci], config(Perawatan::class)->halaman[$kunci])) {
+            throw PageNotFoundException::forPageNotFound();
         }
 
-        $slug = $this->slugHalaman($kunci, $halaman);
+        $slug = $this->slug($kunci, $halaman);
 
         try {
             $nilai = model(PerawatanNilaiModel::class)->ambil($kunci, $slug);
         } catch (Throwable $e) {
-            $this->catatGalat('membaca', $kunci, $slug, $e);
+            $this->catat('membaca', $kunci, $slug, $e);
 
             // Formulir tidak ditampilkan, agar nilai kosong tidak sampai menimpa data tersimpan.
             return $this->tampil($kunci, $slug, null, 'Data halaman ini tidak dapat dimuat dari database. Formulir disembunyikan agar data yang tersimpan tidak tertimpa. Pastikan MariaDB berjalan, lalu muat ulang halaman.', 503);
@@ -79,7 +65,7 @@ class Kendaraan extends BaseController
             throw PageNotFoundException::forPageNotFound();
         }
 
-        $slug   = $this->slugHalaman($kunci, $halaman);
+        $slug   = $this->slug($kunci, $halaman);
         $field  = config(Perawatan::class)->halaman[$kunci][$slug]['field'];
         $kirim  = $this->request->getPost() ?? [];
         unset($kirim[csrf_token()]);
@@ -89,7 +75,7 @@ class Kendaraan extends BaseController
             array_intersect_key($kirim, $field),
             static fn ($v): bool => is_string($v) && mb_check_encoding($v, 'UTF-8'),
         );
-        $galat  = $this->periksaKiriman($field, $kirim);
+        $galat  = $this->periksa($field, $kirim);
 
         if ($galat !== null) {
             // Semua field terkirim sebagai teks: formulir cukup diisi kiriman itu sendiri.
@@ -102,7 +88,7 @@ class Kendaraan extends BaseController
             try {
                 $tersimpan = model(PerawatanNilaiModel::class)->ambil($kunci, $slug);
             } catch (Throwable $e) {
-                $this->catatGalat('membaca', $kunci, $slug, $e);
+                $this->catat('membaca', $kunci, $slug, $e);
 
                 // Tanpa formulir, Simpan berikutnya tidak bisa menimpa field yang hilang dengan kosong.
                 // Tulisan yang terkirim tetap ditampilkan agar dapat disalin.
@@ -116,7 +102,7 @@ class Kendaraan extends BaseController
         try {
             model(PerawatanNilaiModel::class)->simpan($kunci, $slug, $tampil);
         } catch (Throwable $e) {
-            $this->catatGalat('menyimpan', $kunci, $slug, $e);
+            $this->catat('menyimpan', $kunci, $slug, $e);
 
             return $this->tampil($kunci, $slug, $tampil, 'Data belum tersimpan karena database gagal atau data tersimpan halaman ini tidak dapat dibaca. Isian Anda masih ada di formulir; pastikan MariaDB berjalan lalu tekan Simpan lagi.', 500);
         }
@@ -133,7 +119,7 @@ class Kendaraan extends BaseController
      * Nilai teks bebas disimpan apa adanya: tidak di-trim, tidak diurai sebagai tanggal.
      * Respons selalu JSON dan memuat token CSRF baru untuk formulir lain di halaman.
      */
-    public function simpanTerakhirDiedit(string $kunci): ResponseInterface
+    public function simpanDiedit(string $kunci): ResponseInterface
     {
         $cfg = config(Perawatan::class);
 
@@ -147,29 +133,69 @@ class Kendaraan extends BaseController
         $nilai = $kirim[$fieldKunci] ?? null;
 
         if (array_keys($kirim) !== [$fieldKunci] || ! is_string($nilai) || ! mb_check_encoding($nilai, 'UTF-8')) {
-            return $this->jawabMetadata(400, 'Belum tersimpan: permintaan tidak sah. Muat ulang halaman lalu coba lagi.');
+            return $this->jawabJson(400, 'Belum tersimpan: permintaan tidak sah. Muat ulang halaman lalu coba lagi.');
         }
 
         if (mb_strlen($nilai) > $cfg->panjangTeks) {
-            return $this->jawabMetadata(400, 'Belum tersimpan: maksimal ' . number_format($cfg->panjangTeks, 0, ',', '.') . ' karakter.');
+            return $this->jawabJson(400, 'Belum tersimpan: maksimal ' . number_format($cfg->panjangTeks, 0, ',', '.') . ' karakter.');
         }
 
         try {
             model(PerawatanNilaiModel::class)->simpan($kunci, $halaman, [$fieldKunci => $nilai]);
         } catch (Throwable $e) {
-            $this->catatGalat('menyimpan', $kunci, $halaman . ' (terakhir diedit)', $e);
+            $this->catat('menyimpan', $kunci, $halaman . ' (terakhir diedit)', $e);
 
-            return $this->jawabMetadata(500, 'Belum tersimpan karena database gagal atau data Catatan Umum tidak dapat dibaca. Tulisan Anda masih ada; coba Simpan lagi setelah MariaDB berjalan.');
+            return $this->jawabJson(500, 'Belum tersimpan karena database gagal atau data Catatan Umum tidak dapat dibaca. Tulisan Anda masih ada; coba Simpan lagi setelah MariaDB berjalan.');
         }
 
-        return $this->jawabMetadata(200, null, $nilai);
+        return $this->jawabJson(200, null, $nilai);
+    }
+
+    /**
+     * GET /kendaraan/perawatan/{kunci}/ekspor-pdf: tampilan siap cetak / Simpan sebagai PDF.
+     */
+    public function eksporPdf(string $kunci): ResponseInterface|string
+    {
+        $cfg = config(Perawatan::class);
+
+        if (! isset(self::DAFTAR[$kunci], $cfg->halaman[$kunci])) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        try {
+            $semua = model(PerawatanNilaiModel::class)->ambilSemua($kunci);
+        } catch (Throwable $e) {
+            $this->catat('membaca', $kunci, 'ekspor-pdf', $e);
+
+            return $this->response->setStatusCode(503)->setBody(view('catatan/gagal', [
+                'judul' => 'Ekspor PDF Perawatan',
+            ]));
+        }
+
+        [$halamanDiedit, $fieldDiedit] = $cfg->terakhirDiedit;
+        $halaman = [];
+        foreach ($cfg->halaman[$kunci] as $slug => $h) {
+            $halaman[$slug] = [
+                'judul' => $h['judul'] ?? $h['menu'],
+                'grup'  => $h['grup'] ?? null,
+                'field' => $h['field'],
+                'nilai' => $cfg->isiGabungan($kunci, $slug, $semua[$slug] ?? []),
+            ];
+        }
+
+        return view('perawatan/ekspor_pdf', [
+            'kendaraan'      => self::DAFTAR[$kunci],
+            'halaman'        => $halaman,
+            'terakhirDiedit' => $semua[$halamanDiedit][$fieldDiedit] ?? '',
+            'kembaliUrl'     => $this->alamat($kunci, 'ringkasan'),
+        ]);
     }
 
     /**
      * Pesan galat tidak memuat isi catatan. Token CSRF sudah diganti saat request ini diverifikasi,
      * jadi token baru ikut dikirim agar formulir utama yang belum disimpan tetap bisa dikirim.
      */
-    private function jawabMetadata(int $status, ?string $pesan, ?string $nilai = null): ResponseInterface
+    private function jawabJson(int $status, ?string $pesan, ?string $nilai = null): ResponseInterface
     {
         $data = $pesan === null ? ['ok' => true, 'nilai' => $nilai] : ['ok' => false, 'pesan' => $pesan];
         $data['csrf'] = ['nama' => csrf_token(), 'hash' => csrf_hash()];
@@ -181,7 +207,7 @@ class Kendaraan extends BaseController
      * Ringkasan hanya punya satu alamat: /kendaraan/perawatan/{kunci}.
      * Nama halaman hanya dicocokkan dengan kunci konfigurasi, tidak pernah dipakai sebagai path.
      */
-    private function slugHalaman(string $kunci, ?string $halaman): string
+    private function slug(string $kunci, ?string $halaman): string
     {
         if ($halaman === null) {
             return 'ringkasan';
@@ -198,10 +224,10 @@ class Kendaraan extends BaseController
      * Kiriman harus memuat tepat semua field halaman, masing-masing teks.
      * Nilai kosong dan "0" sah dan tetap disimpan apa adanya.
      *
-     * @param array<string, array<string, string>> $field
-     * @param array<array-key, mixed>              $kirim
+     * @param array<string, array<string, mixed>> $field
+     * @param array<array-key, mixed>             $kirim
      */
-    private function periksaKiriman(array $field, array $kirim): ?string
+    private function periksa(array $field, array $kirim): ?string
     {
         $cfg = config(Perawatan::class);
 
@@ -215,7 +241,7 @@ class Kendaraan extends BaseController
 
         foreach ($field as $kunciField => $f) {
             $nilai = $kirim[$kunciField];
-            $batas = ($f['tipe'] ?? 'teks') === 'area' ? $cfg->panjangArea : $cfg->panjangTeks;
+            $batas = $cfg->batas($f);
 
             if (! is_string($nilai) || ! mb_check_encoding($nilai, 'UTF-8')) {
                 return "Data belum tersimpan: isian \"{$f['label']}\" tidak sah.";
@@ -232,7 +258,7 @@ class Kendaraan extends BaseController
     /**
      * Log hanya memuat halaman dan jenis galat, tidak memuat isi catatan.
      */
-    private function catatGalat(string $aksi, string $kunci, string $slug, Throwable $e): void
+    private function catat(string $aksi, string $kunci, string $slug, Throwable $e): void
     {
         log_message('error', 'Gagal {aksi} nilai Perawatan {kunci}/{slug}: {kelas}: {pesan}', [
             'aksi'  => $aksi,
@@ -264,8 +290,12 @@ class Kendaraan extends BaseController
         try {
             $terakhirDiedit = model(PerawatanNilaiModel::class)->ambil($kunci, $halamanDiedit)[$fieldDiedit] ?? '';
         } catch (Throwable $e) {
-            $this->catatGalat('membaca', $kunci, $halamanDiedit . ' (terakhir diedit)', $e);
+            $this->catat('membaca', $kunci, $halamanDiedit . ' (terakhir diedit)', $e);
             $terakhirDiedit = null;
+        }
+
+        if ($nilai !== null) {
+            $nilai = $cfg->isiGabungan($kunci, $slug, $nilai);
         }
 
         $html = view('perawatan/halaman', [
@@ -280,6 +310,7 @@ class Kendaraan extends BaseController
             'tersimpan'      => $galat === null && session()->getFlashdata('tersimpan') === true,
             'aksi'           => $this->alamat($kunci, $slug),
             'panjangTeks'    => $cfg->panjangTeks,
+            'panjangGabung'  => $cfg->panjangGabung,
             'panjangArea'    => $cfg->panjangArea,
             'kendaraan'      => $k,
             'menu'           => $menu,
@@ -287,6 +318,7 @@ class Kendaraan extends BaseController
             'sumber'         => $cfg->sumber[$kunci] ?? [],
             'terakhirDiedit' => $terakhirDiedit,
             'aksiDiedit'     => site_url('kendaraan/perawatan/' . $kunci . '/metadata/terakhir-diedit'),
+            'aksiEkspor'     => site_url('kendaraan/perawatan/' . $kunci . '/ekspor-pdf'),
             'grupTerbuka'    => $this->grupTerbuka(),
             'jalurGrup'      => parse_url($this->alamat($kunci, 'ringkasan'), PHP_URL_PATH),
         ]);

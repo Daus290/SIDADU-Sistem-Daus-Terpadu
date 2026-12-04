@@ -10,7 +10,7 @@
         <div class="konten-cari">
             <div class="kotak-cari">
                 <?= view('partials/ikon_ui', ['nama' => 'cari']) ?>
-                <input class="form-control" id="cari-halaman" type="search" placeholder="Cari di halaman ini..." aria-label="Cari di halaman ini" aria-describedby="cari-halaman-status" autocomplete="off">
+                <input class="form-control" id="cari-halaman" type="search" aria-label="Cari di halaman ini" aria-describedby="cari-halaman-status" autocomplete="off">
             </div>
             <p class="cari-status" id="cari-halaman-status" aria-live="polite"></p>
         </div>
@@ -42,7 +42,7 @@
         <?= csrf_field() ?>
         <input type="hidden" name="asal" value="<?= esc($asalForm, 'attr') ?>">
         <div class="blok isian" data-cari>
-            <label class="label-isian" for="isi">Isi catatan (teks biasa; baris kosong memisahkan paragraf)</label>
+            <label class="label-isian" for="isi">Isi catatan</label>
             <textarea class="form-control area area-catatan" id="isi" name="isi" maxlength="<?= $panjangIsi ?>"><?= "\n" /* dibuang parser HTML, menjaga baris kosong di awal */ ?><?= esc($isiForm) ?></textarea>
         </div>
         <div class="aksi-konten">
@@ -55,10 +55,31 @@
 <?php elseif (trim($halaman['isi']) === ''): ?>
     <p class="artikel-kosong">Halaman ini masih kosong. Gunakan ikon pensil di kanan atas untuk menulis.</p>
 <?php else: ?>
+    <?php
+    // Pertahankan jumlah baris kosong persis seperti yang diketik pengguna.
+    $potongan = [];
+    $paragraf = [];
+    foreach (explode("\n", str_replace(["\r\n", "\r"], "\n", $halaman['isi'])) as $baris) {
+        if (trim($baris) === '') {
+            if ($paragraf !== []) {
+                $potongan[] = ['jenis' => 'teks', 'isi' => implode("\n", $paragraf)];
+                $paragraf = [];
+            }
+            $potongan[] = ['jenis' => 'jeda'];
+        } else {
+            $paragraf[] = $baris;
+        }
+    }
+    if ($paragraf !== []) {
+        $potongan[] = ['jenis' => 'teks', 'isi' => implode("\n", $paragraf)];
+    }
+    ?>
     <article class="artikel">
-        <?php foreach (preg_split('/\n[ \t]*\n/', $halaman['isi']) as $blok): ?>
-            <?php if (trim($blok) !== ''): ?>
-                <p class="artikel-blok" data-cari><?= esc(trim($blok, "\n")) ?></p>
+        <?php foreach ($potongan as $p): ?>
+            <?php if ($p['jenis'] === 'teks'): ?>
+                <p class="artikel-blok" data-cari><?= esc($p['isi']) ?></p>
+            <?php else: ?>
+                <div class="artikel-jeda" aria-hidden="true"></div>
             <?php endif ?>
         <?php endforeach ?>
     </article>

@@ -58,7 +58,7 @@ final class AksesTest extends CIUnitTestCase
     {
         $this->pasangHashUji();
 
-        foreach (['kendaraan', 'kendaraan/perawatan', self::SUPRA, self::SUPRA . '/oli-mesin', self::SUPRA . '/rantai-gear', 'kendaraan/perawatan/beat-2023', 'kendaraan/catatan'] as $alamat) {
+        foreach (['kendaraan', 'kendaraan/perawatan', self::SUPRA, self::SUPRA . '/oli-mesin', self::SUPRA . '/rantai-gear', self::SUPRA . '/ekspor-pdf', 'kendaraan/catatan'] as $alamat) {
             $hasil = $this->get($alamat);
             $hasil->assertRedirectTo(site_url('/'));
             $this->assertStringNotContainsString('Oli', $hasil->getBody(), $alamat);

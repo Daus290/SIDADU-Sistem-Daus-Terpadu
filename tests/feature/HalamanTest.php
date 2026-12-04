@@ -50,26 +50,26 @@ final class HalamanTest extends CIUnitTestCase
 
         $hasil->assertOK();
         $hasil->assertSee('Supra GTR');
-        $hasil->assertSee('Beat');
-        $hasil->assertSee('Agya');
+        $hasil->assertDontSee('Beat');
+        $hasil->assertDontSee('Agya');
         $hasil->assertSee('Kembali ke Kategori');
+        $hasil->assertSee('Dibuat oleh Daus');
+        $hasil->assertSee('Keluar');
+        // Hanya satu kartu (Supra GTR) yang dirender, tetap di dalam wadah terpusat .daftar-kartu.
+        $this->assertSame(1, substr_count($hasil->getBody(), 'class="kartu '));
         // Kartu Supra GTR menuju dashboard Ringkasan (diuji di PerawatanTest).
         $this->assertMatchesRegularExpression('#href="[^"]*/kendaraan/perawatan/supra-gtr-2019"#', $hasil->getBody());
     }
 
-    // Supra GTR sudah punya dashboard; Beat dan Agya masih jujur belum tersedia. Catatan diuji di CatatanTest.
-    public function testDashboardBelumTersediaJujur(): void
-    {
-        foreach (['kendaraan/perawatan/beat-2023', 'kendaraan/perawatan/agya-2021'] as $alamat) {
-            $hasil = $this->get($alamat);
-            $hasil->assertOK();
-            $hasil->assertSee('Halaman ini belum tersedia.');
-        }
-    }
-
     public function testKendaraanTidakDikenalMenghasilkan404(): void
     {
-        $this->expectException(\CodeIgniter\Exceptions\PageNotFoundException::class);
-        $this->get('kendaraan/perawatan/tidak-ada');
+        foreach (['kendaraan/perawatan/tidak-ada', 'kendaraan/perawatan/beat-2023', 'kendaraan/perawatan/agya-2021'] as $alamat) {
+            try {
+                $this->get($alamat);
+                $this->fail("{$alamat} seharusnya 404.");
+            } catch (\CodeIgniter\Exceptions\PageNotFoundException) {
+                $this->addToAssertionCount(1);
+            }
+        }
     }
 }

@@ -49,7 +49,7 @@ $namaKendaraan = $kendaraan['nama'] . ' ' . $kendaraan['tahun'];
 
             <div class="kotak-cari sidebar-cari">
                 <?= view('partials/ikon_ui', ['nama' => 'cari']) ?>
-                <input class="form-control" id="cari-menu" type="search" placeholder="Cari menu..." aria-label="Cari menu" autocomplete="off">
+                <input class="form-control" id="cari-menu" type="search" aria-label="Cari menu" autocomplete="off">
             </div>
 
             <nav class="sidebar-menu" aria-label="Menu Perawatan" data-jalur-grup="<?= esc($jalurGrup, 'attr') ?>">
@@ -101,6 +101,10 @@ $namaKendaraan = $kendaraan['nama'] . ' ' . $kendaraan['tahun'];
                 </ul>
                 <p class="menu-kosong" id="menu-kosong" hidden>Menu tidak ditemukan.</p>
             </nav>
+
+            <div class="sidebar-ekspor">
+                <a class="sidebar-ekspor-tombol" href="<?= esc($aksiEkspor, 'attr') ?>" target="_blank" rel="noopener">Ekspor PDF</a>
+            </div>
 
             <div class="sidebar-bawah">
                 <a class="sidebar-kembali" href="<?= site_url('kendaraan/perawatan') ?>">

@@ -86,6 +86,76 @@ final class ImporTest extends CIUnitTestCase
         $this->seeNumRecords(2, 'catatan_halaman', []);
     }
 
+    public function testImporJsonDenganKunciLamaYangDikenalTetapDiterima(): void
+    {
+        $data = $this->data();
+        $data['perawatan']['ringkasan'] += [
+            'km_terakhir_servis' => '65.000 km',
+            'tanggal_terakhir'   => 'Mei',
+            'target_km'          => '73.000 km',
+            'target_waktu'       => 'November',
+        ];
+        $data['perawatan']['oli-mesin'] += [
+            'interval_pilihan' => '2.000 km',
+            'interval_manual'  => '4.000 km',
+            'km_terakhir'      => '65.000 km',
+            'tanggal_terakhir' => 'Mei',
+            'target_km'        => '73.000 km',
+            'target_waktu'     => 'November',
+        ];
+        $data['perawatan']['catatan-umum'] = [
+            'pencucian_penggunaan' => "Cuci rutin\nHarian",
+            'servis_bengkel'       => "Bengkel satu\nBengkel dua",
+        ];
+        $data['perawatan']['lampu-kelistrikan'] = [
+            'target_pemeriksaan' => 'Desember',
+        ];
+        $data['perawatan']['pemeriksaan-mekanik'] = [
+            'rencana_berikutnya' => "Rencana satu\nRencana dua",
+        ];
+        $data['perawatan']['minyak-rem'] = [
+            'interval_periksa' => '4.000 km',
+            'interval_manual'  => '8.000 km',
+        ];
+        $data['perawatan']['filter-oli'] = [
+            'interval_pilihan' => '12.000 km',
+            'interval_manual'  => '24.000 km',
+            'catatan_proses'   => "Bersihkan\nPasang kembali",
+        ];
+        $data['perawatan']['kampas-rem'] = [
+            'depan_terakhir'    => '60.000 km',
+            'belakang_terakhir' => '64.000 km',
+        ];
+        $data['perawatan']['aki'] = [
+            'catatan_ces' => "Cek tegangan\nCas ulang",
+        ];
+
+        $impor = new ImporData($data);
+        $impor->tulis($this->db);
+
+        $this->assertSame('65.000 km', $this->nilai('ringkasan')['km_terakhir_servis']);
+        $this->assertSame('November', $this->nilai('ringkasan')['target_waktu']);
+        $this->assertSame('2.000 km', $this->nilai('oli-mesin')['interval_pilihan']);
+        $this->assertSame('4.000 km', $this->nilai('oli-mesin')['interval_manual']);
+        $this->assertSame('65.000 km', $this->nilai('oli-mesin')['km_terakhir']);
+        $this->assertSame('November', $this->nilai('oli-mesin')['target_waktu']);
+        $this->assertSame("Bengkel satu\nBengkel dua", $this->nilai('catatan-umum')['servis_bengkel']);
+        $this->assertSame('Desember', $this->nilai('lampu-kelistrikan')['target_pemeriksaan']);
+        $this->assertSame("Rencana satu\nRencana dua", $this->nilai('pemeriksaan-mekanik')['rencana_berikutnya']);
+        $this->assertSame('4.000 km', $this->nilai('minyak-rem')['interval_periksa']);
+        $this->assertSame('12.000 km', $this->nilai('filter-oli')['interval_pilihan']);
+        $this->assertSame("Bersihkan\nPasang kembali", $this->nilai('filter-oli')['catatan_proses']);
+        $this->assertSame('60.000 km', $this->nilai('kampas-rem')['depan_terakhir']);
+        $this->assertSame("Cek tegangan\nCas ulang", $this->nilai('aki')['catatan_ces']);
+
+        // Kunci gabungan baru (termasuk panjang > 500 hingga batas gabungan) juga diterima.
+        $dataBaru = $this->data();
+        $gabunganPanjang = str_repeat('a', 500) . ' / ' . str_repeat('b', 500);
+        $dataBaru['perawatan']['busi'] = ['terakhir_servis' => $gabunganPanjang, 'servis_berikutnya' => '73.000 km / November'];
+        (new ImporData($dataBaru))->tulis($this->db);
+        $this->assertSame($gabunganPanjang, $this->nilai('busi')['terakhir_servis']);
+    }
+
     public function testFileTidakSesuaiKonfigurasiDitolak(): void
     {
         $ubah = [
@@ -93,6 +163,10 @@ final class ImporTest extends CIUnitTestCase
             static fn (array $d): array => array_replace($d, ['kendaraan' => 'beat-2023']),
             static function (array $d): array { $d['perawatan']['tidak-ada'] = ['x' => 'y']; return $d; },
             static function (array $d): array { $d['perawatan']['oli-mesin']['asing'] = 'y'; return $d; },
+            static function (array $d): array { $d['perawatan']['oli-mesin']['km_terakhir_servis'] = '65.000 km'; return $d; },
+            static function (array $d): array { $d['perawatan']['ban'] = ['km_terakhir' => '65.000 km']; return $d; },
+            static function (array $d): array { $d['perawatan']['oli-mesin']['km_terakhir'] = "65.000\nkm"; return $d; },
+            static function (array $d): array { $d['perawatan']['oli-mesin']['km_terakhir'] = str_repeat('a', 501); return $d; },
             static function (array $d): array { $d['perawatan']['catatan-umum'] = ['terakhir_diedit' => 'Nov']; return $d; },
             static function (array $d): array { $d['perawatan']['oli-mesin']['harga'] = "dua\nbaris"; return $d; },
             static function (array $d): array { $d['perawatan']['oli-mesin']['harga'] = 5; return $d; },

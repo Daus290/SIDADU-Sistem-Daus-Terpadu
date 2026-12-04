@@ -35,6 +35,21 @@ class PerawatanNilaiModel extends Model
     }
 
     /**
+     * Semua halaman satu kendaraan dalam satu query (dipakai ekspor PDF).
+     *
+     * @return array<string, array<string, string>>
+     */
+    public function ambilSemua(string $kendaraan): array
+    {
+        $semua = [];
+        foreach ($this->jalankan('SELECT halaman, nilai FROM perawatan_nilai WHERE kendaraan = ?', [$kendaraan])->getResultArray() as $b) {
+            $semua[$b['halaman']] = $this->urai($b['nilai']);
+        }
+
+        return $semua;
+    }
+
+    /**
      * Menimpa nilai satu halaman dalam satu transaksi.
      * Kunci lama yang tidak ada di $nilai tetap dipertahankan.
      *
